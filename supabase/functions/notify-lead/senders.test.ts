@@ -1,7 +1,7 @@
 // Run:  node --experimental-strip-types --test supabase/functions/notify-lead/senders.test.ts
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildLeadText, sendTelegram, sendWhatsApp, templateParam, waDigits } from './senders.ts'
+import { buildLeadText, sendTelegram, sendWhapi, sendWhatsApp, sendWhatsAppAuto, templateParam, waDigits } from './senders.ts'
 
 type Call = { url: string; init: RequestInit }
 const okFetch = (payload: unknown, status = 200) => {
@@ -114,4 +114,57 @@ test('Telegram: escapes HTML and reports API failure', async () => {
   assert.deepEqual(await sendTelegram({}, lead, ok.f), { channel: 'telegram', configured: false })
   const bad = okFetch({ ok: false, description: 'chat not found' }, 400)
   await assert.rejects(() => sendTelegram({ TELEGRAM_BOT_TOKEN: 'b', TELEGRAM_CHAT_ID: '1' }, lead, bad.f), /chat not found/)
+})
+
+test('Whapi: not configured without token', async () => {
+  const { f, calls } = okFetch({})
+  assert.deepEqual(await sendWhapi({}, lead, f), { channel: 'whatsapp', configured: false })
+  assert.equal(calls.length, 0)
+})
+
+test('Whapi: POST /messages/text to the owner number with Bearer token', async () => {
+  const { f, calls } = okFetch({ sent: true, message: { id: 'abc' } })
+  const r = await sendWhapi({ WHAPI_TOKEN: 'WTOKEN' }, lead, f)
+  assert.deepEqual(r, { channel: 'whatsapp', configured: true, id: 'abc' })
+  assert.equal(calls[0].url, 'https://gate.whapi.cloud/messages/text')
+  assert.equal(calls[0].init.method, 'POST')
+  assert.equal((calls[0].init.headers as Record<string, string>).Authorization, 'Bearer WTOKEN')
+  const body = JSON.parse(String(calls[0].init.body))
+  assert.equal(body.to, '421950405659')
+  assert.match(body.body, /Ján Novák/)
+  assert.match(body.body, /wa\.me\/421903123456/)
+})
+
+test('Whapi: WHAPI_TO overrides, falls back to WHATSAPP_TO', async () => {
+  const a = okFetch({ message: { id: '1' } })
+  await sendWhapi({ WHAPI_TOKEN: 't', WHAPI_TO: '+421 900 111 222' }, lead, a.f)
+  assert.equal(JSON.parse(String(a.calls[0].init.body)).to, '421900111222')
+  const b = okFetch({ message: { id: '1' } })
+  await sendWhapi({ WHAPI_TOKEN: 't', WHATSAPP_TO: '421911000111' }, lead, b.f)
+  assert.equal(JSON.parse(String(b.calls[0].init.body)).to, '421911000111')
+})
+
+test('Whapi: API error → throws, token not leaked (string and object errors)', async () => {
+  const e1 = okFetch({ error: { code: 401, message: 'Unauthorized' } }, 401)
+  await assert.rejects(
+    () => sendWhapi({ WHAPI_TOKEN: 'SECRET-W' }, lead, e1.f),
+    (e: Error) => /Whapi 401: Unauthorized/.test(e.message) && !e.message.includes('SECRET-W'),
+  )
+  const e2 = okFetch({ error: 'channel not authorized' }, 403)
+  await assert.rejects(() => sendWhapi({ WHAPI_TOKEN: 'x' }, lead, e2.f), /Whapi 403: channel not authorized/)
+})
+
+test('sendWhatsAppAuto: Meta wins when both set, Whapi otherwise, nothing → not configured', async () => {
+  const both = okFetch({ messages: [{ id: 'm' }] })
+  await sendWhatsAppAuto({ WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '1', WHAPI_TOKEN: 'w' }, lead, both.f)
+  assert.equal(both.calls.length, 1)
+  assert.match(both.calls[0].url, /graph\.facebook\.com/)
+
+  const onlyWhapi = okFetch({ message: { id: 'w' } })
+  await sendWhatsAppAuto({ WHAPI_TOKEN: 'w' }, lead, onlyWhapi.f)
+  assert.match(onlyWhapi.calls[0].url, /gate\.whapi\.cloud/)
+
+  const none = okFetch({})
+  assert.deepEqual(await sendWhatsAppAuto({ WHATSAPP_TOKEN: 'half-configured' }, lead, none.f), { channel: 'whatsapp', configured: false })
+  assert.equal(none.calls.length, 0)
 })

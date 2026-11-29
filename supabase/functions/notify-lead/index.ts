@@ -12,7 +12,7 @@
  * Leads are always saved in Postgres, whatever happens here.
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { sendTelegram, sendWhatsApp, type Lead, type SendResult } from './senders.ts'
+import { sendTelegram, sendWhatsAppAuto, type Lead, type SendResult } from './senders.ts'
 
 const MAX_PER_HOUR = 20
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
   if (!lead) return reply({ ok: true, skipped: 'already_sent_or_missing' })
 
   const env = Deno.env.toObject()
-  const settled = await Promise.allSettled([sendWhatsApp(env, lead as Lead), sendTelegram(env, lead as Lead)])
+  const settled = await Promise.allSettled([sendWhatsAppAuto(env, lead as Lead), sendTelegram(env, lead as Lead)])
 
   const sent: string[] = []
   const errors: string[] = []

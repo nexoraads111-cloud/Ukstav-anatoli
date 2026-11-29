@@ -6,7 +6,10 @@
  *   WhatsApp Cloud API:  WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID
  *                        optional: WHATSAPP_TO (default 421950405659), WHATSAPP_TEMPLATE,
  *                                  WHATSAPP_TEMPLATE_LANG (default "sk"), WHATSAPP_API_VERSION
+ *   WhatsApp via QR-linked gateway (Whapi.Cloud, simpler, unofficial): WHAPI_TOKEN
+ *                        optional: WHAPI_TO (default = WHATSAPP_TO or 421950405659)
  *   Telegram (optional): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+ * If both WhatsApp options are set, the official Meta API wins (no double messages).
  */
 
 export type Lead = {
@@ -126,6 +129,38 @@ export async function sendWhatsApp(env: Env, lead: Lead, f: FetchLike = fetch): 
   }
   const id = (json as { messages?: { id?: string }[] }).messages?.[0]?.id
   return { channel: 'whatsapp', configured: true, id }
+}
+
+/**
+ * Simple WhatsApp delivery through Whapi.Cloud: the sender's WhatsApp (Business) app is linked by QR
+ * ("Linked devices", like WhatsApp Web). No Meta app and no templates. Unofficial — use a spare number.
+ */
+export async function sendWhapi(env: Env, lead: Lead, f: FetchLike = fetch): Promise<SendResult> {
+  const token = env.WHAPI_TOKEN
+  if (!token) return { channel: 'whatsapp', configured: false }
+
+  const to = String(env.WHAPI_TO || env.WHATSAPP_TO || DEFAULT_TO).replace(/\D/g, '')
+  const res = await f('https://gate.whapi.cloud/messages/text', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ to, body: buildLeadText(lead) }),
+  })
+  const json = (await res.json().catch(() => ({}))) as {
+    error?: { message?: string; code?: number } | string
+    message?: { id?: string } | string
+  }
+  if (!res.ok) {
+    const e = json.error
+    const msg = typeof e === 'string' ? e : e?.message || (typeof json.message === 'string' ? json.message : '') || 'error'
+    throw new Error(`Whapi ${res.status}: ${clip(msg, 200)}`)
+  }
+  const id = typeof json.message === 'object' ? json.message?.id : undefined
+  return { channel: 'whatsapp', configured: true, id }
+}
+
+/** One WhatsApp channel for the function: official Meta API if configured, otherwise the QR gateway. */
+export function sendWhatsAppAuto(env: Env, lead: Lead, f: FetchLike = fetch): Promise<SendResult> {
+  return env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID ? sendWhatsApp(env, lead, f) : sendWhapi(env, lead, f)
 }
 
 function escapeHtml(s: string): string {
