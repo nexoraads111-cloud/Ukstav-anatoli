@@ -156,10 +156,6 @@ address { font-style: normal; }
     color: var(--color-text);
     border: 1px solid var(--color-border-strong);
 }
-.btn--whatsapp {
-    background: #128c7e;
-    color: #fff;
-}
 
 /* ===== HEADER ===== */
 .header {
@@ -1479,6 +1475,7 @@ body:has(.header--simple) main {
 
 /* Utility: hide empty load more when done via JS remains */
 #loadMoreBtn[hidden],
+#successCall[hidden],
 #loadMoreBtn.is-hidden { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

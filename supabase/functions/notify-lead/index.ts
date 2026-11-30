@@ -1,5 +1,5 @@
 /**
- * Edge Function: deliver a new lead (public.leads row) to WhatsApp (and optionally Telegram).
+ * Edge Function: deliver a new lead (public.leads row) to the company Telegram chat.
  *
  * Called by the database trigger `leads_notify` (pg_net) right after INSERT with { "lead_id": "<uuid>" }.
  * Deployed with verify_jwt = false because the caller is the database, not a signed-in user. It is safe:
@@ -8,11 +8,11 @@
  *   - at most MAX_PER_HOUR notifications per hour (the public form has its own limits too);
  *   - provider tokens live only in Edge Function secrets, never in the repo or the browser.
  *
- * Secrets: see senders.ts. Setup steps: SUPABASE.md → "Заявки на WhatsApp автоматично".
+ * Secrets: see senders.ts. Setup steps: SUPABASE.md → "Заявки в Telegram".
  * Leads are always saved in Postgres, whatever happens here.
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { sendTelegram, sendWhatsAppAuto, type Lead, type SendResult } from './senders.ts'
+import { sendTelegram, type Lead, type SendResult } from './senders.ts'
 
 const MAX_PER_HOUR = 20
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
   if (!lead) return reply({ ok: true, skipped: 'already_sent_or_missing' })
 
   const env = Deno.env.toObject()
-  const settled = await Promise.allSettled([sendWhatsAppAuto(env, lead as Lead), sendTelegram(env, lead as Lead)])
+  const settled = await Promise.allSettled([sendTelegram(env, lead as Lead)])
 
   const sent: string[] = []
   const errors: string[] = []

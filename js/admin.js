@@ -482,17 +482,13 @@
     return /^\d{9,15}$/.test(d) ? d : ''
   }
 
-  /** Small delivery status under a lead: did the automatic WhatsApp notification go out? */
+  /** Small delivery status under a lead: did the automatic Telegram notification go out? */
   function notifyLine(row) {
     if (row.notified_at) {
-      const via = String(row.notify_channel || 'whatsapp')
-        .split(',')
-        .map((c) => (c === 'telegram' ? 'Telegram' : 'WhatsApp'))
-        .join(' + ')
-      return `<p class="lead-card__notify lead-card__notify--ok">✓ Odoslané na ${escapeHtml(via)}</p>`
+      return '<p class="lead-card__notify lead-card__notify--ok">✓ Odoslané na Telegram</p>'
     }
     if (row.notify_error === 'not_configured') {
-      return '<p class="lead-card__notify lead-card__notify--warn">⚠ Automatické odoslanie na WhatsApp ešte nie je nastavené (pozri SUPABASE.md)</p>'
+      return '<p class="lead-card__notify lead-card__notify--warn">⚠ Automatické odoslanie na Telegram ešte nie je nastavené (pozri SUPABASE.md)</p>'
     }
     if (row.notify_error === 'rate_limited') {
       return '<p class="lead-card__notify lead-card__notify--warn">⚠ Príliš veľa dopytov za hodinu — upozornenie sa neodoslalo, dopyt je uložený tu</p>'
