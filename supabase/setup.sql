@@ -71,7 +71,7 @@ create table if not exists public.leads (
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  -- WhatsApp/Telegram delivery tracking (written only by the notify-lead Edge Function)
+  -- Telegram delivery tracking (written only by the notify-lead Edge Function)
   notified_at timestamptz,
   notify_channel text,
   notify_error text
@@ -120,7 +120,7 @@ create trigger leads_throttle
   before insert on public.leads
   for each row execute function public.leads_throttle();
 
--- Instant delivery of every new lead to WhatsApp: the trigger asks the `notify-lead` Edge Function
+-- Instant delivery of every new lead to Telegram: the trigger asks the `notify-lead` Edge Function
 -- (supabase/functions/notify-lead, secrets in Dashboard → Edge Functions → Secrets) to send it.
 -- The call is asynchronous (pg_net) and wrapped so a failure can NEVER block saving the lead.
 -- If you use another Supabase project, change the URL below to https://<project-ref>.supabase.co/functions/v1/notify-lead

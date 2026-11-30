@@ -1,7 +1,7 @@
 /**
  * scripts.js - UKSTAV website (vanilla JS, no build step)
  * - unified "Realizácie" gallery with filters
- * - contact / quick forms: saved to Supabase + opened in WhatsApp
+ * - contact / quick forms: saved to Supabase (the team is notified server-side via Telegram)
  * - moderated reviews, project detail page, lightbox
  */
 
@@ -11,9 +11,7 @@ const CONFIG = {
     NAME_REGEX: /^[\p{L}\s.'’-]+$/u,
     SCROLL_THRESHOLD: 80,
     WORKS_PAGE_SIZE: 12,
-    // WhatsApp number that receives requests (international format, digits only)
-    WHATSAPP_NUMBER: '421950405659',
-    // Max time we wait for Supabase before opening WhatsApp anyway
+    // Max time we wait for Supabase before showing the gallery from the static fallback
     GALLERY_WAIT_MS: 3500,
     SAVE_TIMEOUT_MS: 6000,
 };
@@ -563,21 +561,14 @@ class StavMasterWebsite {
     }
 
     /**
-     * One request = two deliveries:
-     *  1) saved in Supabase (leads table, visible in admin) — best effort, never blocks WhatsApp
-     *  2) opened in WhatsApp with the message prefilled; the customer only presses "Send"
-     * Returns { saved, whatsappUrl, whatsappOpened }.
+     * Saves the request in Supabase (leads table, visible in admin). A database trigger then notifies
+     * the team on Telegram (see supabase/functions/notify-lead). Returns { saved, bot? }.
      */
     async sendRequest(data) {
         // Honeypot: bots fill hidden fields. Pretend success, send nothing.
         if (data.website) {
-            return { saved: true, whatsappUrl: null, whatsappOpened: false, bot: true };
+            return { saved: true, bot: true };
         }
-
-        const whatsappUrl = this.buildWhatsAppUrl(data);
-        // Must be opened synchronously inside the click/submit handler, otherwise
-        // mobile browsers treat it as a pop-up and block it.
-        const waWindow = this.openWhatsAppWindow();
 
         let saved = false;
         try {
@@ -587,49 +578,9 @@ class StavMasterWebsite {
             ]);
             saved = true;
         } catch (err) {
-            console.error('Lead not saved to Supabase (WhatsApp still opens):', err);
+            console.error('Lead not saved to Supabase:', err);
         }
-
-        let whatsappOpened = false;
-        if (waWindow && !waWindow.closed) {
-            try {
-                waWindow.location.replace(whatsappUrl);
-                whatsappOpened = true;
-            } catch (err) {
-                console.error('WhatsApp window error:', err);
-            }
-        }
-        return { saved, whatsappUrl, whatsappOpened };
-    }
-
-    buildWhatsAppUrl(data) {
-        const clean = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
-        const lines = [
-            'Dobrý deň, posielam požiadavku z webu ukstav.sk:',
-            `Meno: ${clean(data.name, 120)}`,
-            `Telefón: ${clean(data.phone, 40)}`,
-        ];
-        const description = clean(data.description, 700);
-        if (description) lines.push(`Popis: ${description}`);
-        const callback = clean(data.callback_time, 40);
-        if (callback) lines.push(`Kedy zavolať: ${callback}`);
-        return `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
-    }
-
-    openWhatsAppWindow() {
-        try {
-            const win = window.open('', '_blank');
-            if (!win) return null;
-            try {
-                win.opener = null;
-                win.document.title = 'WhatsApp';
-                win.document.body.style.cssText = 'font-family:sans-serif;background:#121212;color:#fafafa;padding:2rem';
-                win.document.body.textContent = 'Otváram WhatsApp…';
-            } catch (_) { /* cross-origin after navigation — ignore */ }
-            return win;
-        } catch (_) {
-            return null;
-        }
+        return { saved };
     }
 
     async submitFormData(data) {
@@ -1008,36 +959,27 @@ class StavMasterWebsite {
     showSuccessModal(callbackTime, result = {}) {
         const modal = document.getElementById('successModal');
         const messageElement = document.getElementById('successMessage');
-        const waLink = document.getElementById('successWhatsapp');
+        const titleElement = document.getElementById('successTitle');
+        const callLink = document.getElementById('successCall');
         if (!modal || !messageElement) return;
 
+        const failed = !result.bot && !result.saved;
         let message;
         if (result.bot) {
             message = 'Ďakujeme!';
         } else if (result.saved) {
             message = 'Vaša požiadavka bola prijatá! ';
             message += callbackTime
-                ? `Zavoláme vám ${callbackTime}. `
-                : 'Spojíme sa s vami do 2 hodín. ';
-            if (result.whatsappUrl) {
-                message += 'V okne WhatsApp stlačte „Odoslať“ — správa nám príde hneď.';
-            }
+                ? `Zavoláme vám ${callbackTime}.`
+                : 'Spojíme sa s vami do 2 hodín.';
         } else {
-            message = 'Požiadavku sa nepodarilo uložiť na server. Stlačte tlačidlo nižšie a odošlite ju cez WhatsApp — alebo nám zavolajte na +421 950 405 659.';
+            message = 'Požiadavku sa nepodarilo odoslať. Skúste to prosím znova alebo nám zavolajte na +421 950 405 659.';
         }
         messageElement.textContent = message;
-
-        if (waLink) {
-            if (result.whatsappUrl) {
-                waLink.href = result.whatsappUrl;
-                waLink.hidden = false;
-                waLink.textContent = result.whatsappOpened
-                    ? 'Otvoriť WhatsApp znova'
-                    : 'Otvoriť WhatsApp a odoslať správu';
-            } else {
-                waLink.hidden = true;
-            }
+        if (titleElement) {
+            titleElement.textContent = failed ? 'Požiadavka sa neodoslala' : 'Ďakujeme za požiadavku!';
         }
+        if (callLink) callLink.hidden = !failed;
 
         modal.classList.add('active');
         modal.setAttribute('aria-hidden', 'false');

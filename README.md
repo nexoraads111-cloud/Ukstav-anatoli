@@ -11,11 +11,11 @@
 | Realizácie + галерея в одному блоці з фільтрами | `scripts.js` (`initWorks`); фото беруться з бази (таблиця `site_images`), тексти/ціни проєктів — `projects.js` |
 | Світла / темна тема | `js/theme.js` (вибір запам'ятовується, за замовчуванням — як у системі), стилі — кінець `styles.css` |
 | Сторінка проєкту | `project.html?id=project1` |
-| Заявки з форми | зберігаються в Supabase **і** відкриваються у WhatsApp (`CONFIG.WHATSAPP_NUMBER` у `scripts.js`) |
+| Заявки з форми | зберігаються в Supabase (адмінка → *Dopyty*) і автоматично приходять у Telegram |
 | Відгуки клієнтів | форма на головній → модерація в адмінці |
 | Адмінка | `/admin.html` (посилання на неї з сайту прибране навмисно) |
 | База, права доступу | `supabase/setup.sql`, потім `supabase/seed-gallery.sql` (див. `SUPABASE.md`) |
-| Автоматична доставка заявок на WhatsApp | `supabase/functions/notify-lead/` (Edge Function) + тригер `leads_notify` у `setup.sql` |
+| Автоматична доставка заявок у Telegram | `supabase/functions/notify-lead/` (Edge Function) + тригер `leads_notify` у `setup.sql` |
 
 ## Тема: світла / темна
 
@@ -45,12 +45,13 @@
 **Додати новий проєкт з описом, ціною й площею** — це поки що правка `projects.js` (новий блок `projectN`); фото потім прив'язуються до нього в адмінці.
 Мініатюри для старих фото лежать в `images/thumbs/` (640 px); для нових завантажень сайт бере саме фото.
 
-## Заявки → WhatsApp
+## Заявки → Telegram
 
 Форма «Poslať požiadavku» і вікно «Zanechať číslo»:
 1. записують заявку в таблицю `leads` (видно в адмінці → *Dopyty*);
-2. **автоматично** надсилають її на WhatsApp +421 950 405 659: тригер у базі → Edge Function `notify-lead` → або простий QR-сервіс Whapi.Cloud (секрет `WHAPI_TOKEN`), або офіційний WhatsApp Cloud API Meta. Покроково — `SUPABASE.md` → «Заявки на WhatsApp автоматично». Біля кожної заявки в адмінці видно, чи дійшло повідомлення;
-3. клієнту додатково відкривається WhatsApp із готовим текстом (запасний канал; якщо клієнт натисне «Надіслати», це друге повідомлення).
+2. **автоматично** надсилають її в Telegram фірми: тригер у базі → Edge Function `notify-lead` → Telegram Bot API (секрети `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`). Покроково — `SUPABASE.md` → «Заявки в Telegram автоматично». Біля кожної заявки в адмінці видно, чи дійшло повідомлення.
+
+Прямі кнопки «Napísať na WhatsApp» на сайті — це звичайне посилання `wa.me`, щоб клієнт сам написав вам; заявки з форми через WhatsApp не йдуть.
 
 ## Безпека
 
