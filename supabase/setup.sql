@@ -134,7 +134,7 @@ begin
       url := 'https://gqcogdqqgxzuteaoaxza.supabase.co/functions/v1/notify-lead',
       headers := jsonb_build_object('Content-Type', 'application/json'),
       body := jsonb_build_object('lead_id', new.id),
-      timeout_milliseconds := 5000
+      timeout_milliseconds := 15000
     );
   exception when others then
     null;
@@ -148,6 +148,38 @@ revoke execute on function public.leads_notify() from public, anon, authenticate
 create or replace trigger leads_notify
   after insert on public.leads
   for each row execute function public.leads_notify();
+
+-- Safety net: if the first call never reached the function (DNS/network hiccup in pg_net), retry every
+-- minute for leads that were never processed. The function claims each lead atomically (notified_at),
+-- so a retry can never send the same lead twice. Needs the pg_cron extension.
+create extension if not exists pg_cron;
+
+create or replace function public.leads_retry_notify()
+returns void language plpgsql security definer set search_path = '' as $$
+declare r record;
+begin
+  for r in
+    select id from public.leads
+    where notified_at is null
+      and notify_error is null
+      and created_at < now() - interval '1 minute'
+      and created_at > now() - interval '6 hours'
+    order by created_at
+    limit 20
+  loop
+    perform net.http_post(
+      url := 'https://gqcogdqqgxzuteaoaxza.supabase.co/functions/v1/notify-lead',
+      headers := jsonb_build_object('Content-Type', 'application/json'),
+      body := jsonb_build_object('lead_id', r.id),
+      timeout_milliseconds := 15000
+    );
+  end loop;
+end;
+$$;
+
+revoke execute on function public.leads_retry_notify() from public, anon, authenticated;
+
+select cron.schedule('leads-retry-notify', '* * * * *', $$select public.leads_retry_notify()$$);
 
 alter table public.leads enable row level security;
 
