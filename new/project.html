@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Realizácia — UKSTAV SK</title>
+<meta name="description" content="Realizácia stavebnej firmy UKSTAV SLOVAKIA s. r. o. z Bratislavy.">
+<meta name="theme-color" content="#0a0a0a">
+<!-- Preview build: remove the next line when this site replaces ukstav.sk -->
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="sk_SK">
+<meta property="og:site_name" content="UKSTAV SK">
+<meta property="og:title" content="Realizácia — UKSTAV SK">
+<link rel="icon" type="image/png" href="../images/ukstav_logo_2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/project.css">
+</head>
+<body class="page-project">
+
+<div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em></em></span></div>
+
+<header class="top is-solid" id="top">
+  <a class="top__brand" href="index.html" aria-label="UKSTAV SK — úvod">
+    <img src="../images/ukstav_logo_2.png" alt="" width="40" height="40">
+    <span>UKSTAV&nbsp;SK</span>
+  </a>
+  <nav class="top__nav" aria-label="Hlavná navigácia">
+    <a href="index.html#o-nas" data-link>O nás</a>
+    <a href="index.html#sluzby" data-link>Služby</a>
+    <a href="index.html#realizacie" data-link class="on">Realizácie</a>
+    <a href="index.html#kontakt" data-link>Kontakt</a>
+  </nav>
+  <a class="top__tel" href="tel:+421950405659" aria-label="Zavolať: +421 950 405 659">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+    <span>+421 950 405 659</span>
+  </a>
+  <button class="top__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic>
+    <span class="top__menu-label">Menu</span><span class="top__menu-lines" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="menu__bg" id="menuBg" aria-hidden="true"></div>
+  <nav class="menu__nav" aria-label="Menu">
+    <a href="index.html#domov" data-menu-link data-bg="img/dom-1"><span class="n">01</span><span class="t"><b>Domov</b></span></a>
+    <a href="index.html#o-nas" data-menu-link data-bg="img/dom-2"><span class="n">02</span><span class="t"><b>O nás</b></span></a>
+    <a href="index.html#sluzby" data-menu-link data-bg="img/svc-1"><span class="n">03</span><span class="t"><b>Služby</b></span></a>
+    <a href="index.html#realizacie" data-menu-link data-bg="img/dom-3"><span class="n">04</span><span class="t"><b>Realizácie</b></span></a>
+    <a href="index.html#kontakt" data-menu-link data-bg="img/dom-4"><span class="n">05</span><span class="t"><b>Kontakt</b></span></a>
+  </nav>
+  <div class="menu__foot">
+    <a class="menu__call" href="tel:+421950405659"><small>Zavolať hneď</small><b>+421 950 405 659</b></a>
+    <a href="mailto:ukstav.sk@gmail.com">ukstav.sk@gmail.com</a>
+    <span>Obchodná 559/37, Bratislava</span>
+  </div>
+</div>
+
+<main id="main">
+  <section class="pj-hero" id="pjHero" aria-labelledby="pjTitle">
+    <div class="pj-hero__img" id="pjCover"><img id="pjCoverImg" alt="" width="1100" height="1467" fetchpriority="high"></div>
+    <div class="pj-hero__shade" aria-hidden="true"></div>
+    <div class="pj-hero__copy">
+      <a class="pj-back" href="index.html#realizacie"><i aria-hidden="true">←</i> Všetky realizácie</a>
+      <p class="eyebrow" id="pjEyebrow"></p>
+      <h1 class="h1" id="pjTitle" data-split>Realizácia</h1>
+      <p class="pj-sub" id="pjSub"></p>
+    </div>
+    <p class="pj-hero__scroll" aria-hidden="true">Scroll</p>
+  </section>
+
+  <section class="pj-info on-light" aria-label="Údaje o realizácii">
+    <dl class="pj-facts" id="pjFacts"></dl>
+    <div class="pj-desc"><p class="lead" id="pjDesc"></p></div>
+  </section>
+
+  <section class="pj-gallery" id="pjGallery" aria-label="Fotogaléria">
+    <div class="pj-gallery__head"><p class="eyebrow"><span class="eyebrow__n">/</span> Fotogaléria</p><p class="pj-count" id="pjCount"></p></div>
+    <ul class="pj-grid" id="pjGrid"></ul>
+  </section>
+
+  <a class="pj-next" id="pjNext" href="index.html#realizacie" aria-label="Ďalšia realizácia">
+    <div class="pj-next__img"><img id="pjNextImg" alt="" loading="lazy" decoding="async"></div>
+    <div class="pj-next__copy"><small>Ďalšia realizácia</small><b id="pjNextTitle"></b><span class="pj-next__arrow" aria-hidden="true">→</span></div>
+  </a>
+
+  <section class="pj-cta" aria-labelledby="pjCtaH">
+    <h2 class="h2" id="pjCtaH">Máte podobný projekt?</h2>
+    <p>Napíšte nám, pozrieme sa na to a pripravíme nezáväznú cenovú ponuku.</p>
+    <div class="pj-cta__btns">
+      <a class="btn btn--solid btn--big" href="index.html#kontakt" data-magnetic>Nezáväzná cenová ponuka <i aria-hidden="true">→</i></a>
+      <a class="btn btn--line btn--big" href="tel:+421950405659" data-magnetic>Zavolať <i aria-hidden="true">→</i></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <div><b>UKSTAV SLOVAKIA s.&nbsp;r.&nbsp;o.</b><span>Obchodná 559/37, 811 06 Bratislava – Staré Mesto</span></div>
+    <div><span>IČO 57 177 945</span><span>DIČ 2122 599 974</span><span>IČ DPH SK2122599974</span></div>
+    <div><a href="tel:+421950405659">+421 950 405 659</a><a href="tel:+421951827835">+421 951 827 835</a><a href="mailto:ukstav.sk@gmail.com">ukstav.sk@gmail.com</a></div>
+    <div><a href="../ochrana-osobnych-udajov.html">Ochrana osobných údajov</a><a href="#top">Späť hore ↑</a></div>
+  </div>
+  <p class="foot__copy">© <span id="yr">2026</span> UKSTAV SLOVAKIA s. r. o. Všetky práva vyhradené.</p>
+</footer>
+
+<!-- Lightbox -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotogaléria" aria-hidden="true" hidden>
+  <div class="lb__stage" id="lbStage"><img id="lbImg" alt="" draggable="false"></div>
+  <button class="lb__close" id="lbClose" type="button" aria-label="Zavrieť galériu">Zavrieť <i aria-hidden="true"></i></button>
+  <button class="lb__nav lb__nav--p" id="lbPrev" type="button" aria-label="Predchádzajúca fotografia"><span aria-hidden="true">←</span></button>
+  <button class="lb__nav lb__nav--n" id="lbNext" type="button" aria-label="Nasledujúca fotografia"><span aria-hidden="true">→</span></button>
+  <p class="lb__count" id="lbCount" aria-live="polite"></p>
+  <p class="lb__cap" id="lbCap"></p>
+</div>
+
+<noscript><p style="position:fixed;inset:auto 0 0 0;background:#f5f3ee;color:#0a0a0a;padding:14px 20px;z-index:99;font:500 15px Inter,sans-serif">Pre zobrazenie realizácie zapnite JavaScript. Zavolajte nám: <a href="tel:+421950405659">+421 950 405 659</a></p></noscript>
+
+<script src="../projects.js"></script>
+<script src="js/config.js"></script>
+<script src="js/shell.js" defer></script>
+<script src="js/project.js" defer></script>
+<script src="../cookie-consent.js" defer></script>
+</body>
+</html>
