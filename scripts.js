@@ -879,10 +879,11 @@ class StavMasterWebsite {
         if (!container) return;
         const images = Array.isArray(project.images) ? project.images.filter(Boolean) : [];
         const specs = [
+            ['Lokalita', project.location],
             ['Plocha', project.area],
             ['Doba realizácie', project.duration],
             ['Cena', project.price],
-            ['Rok', project.year],
+            [project.completion ? 'Dokončenie' : 'Rok', project.completion || project.year],
         ].filter(([, value]) => value);
 
         container.innerHTML = `
