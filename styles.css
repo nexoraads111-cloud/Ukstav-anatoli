@@ -502,6 +502,18 @@ body:has(.header--simple) main {
 }
 
 @media (max-width: 395px) {
+    .header__inner {
+        gap: 0.75rem;
+    }
+
+    .header__inner .brand {
+        gap: 0.5rem;
+    }
+
+    .header__inner .brand__mark[hidden] {
+        display: none;
+    }
+
     .hero__title {
         font-size: clamp(2rem, 10.5vw, 2.6rem);
     }
