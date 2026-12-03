@@ -333,6 +333,15 @@ const PROJECTS = {
             "images/project10-1-3.jpg",
         ]
     },
+    "rodinny-dom-na-kluc": {
+        projectId: "rodinny-dom-na-kluc",
+        order: 11,
+        title: "Rodinný dom na kľúč",
+        subtitle: "Jednopodlažný dom s krytou terasou a záhradou s bazénom",
+        description: "Fotogaléria zachytáva dokončený rodinný dom z prednej aj zo záhradnej strany. Približuje svetlú fasádu, krytú terasu, dvor s bazénom a detail kúpeľne.",
+        keywords: ["house"],
+        images: [],
+    },
 };
 
 // Expose for admin CMS / site-images (script `const` is not on window)

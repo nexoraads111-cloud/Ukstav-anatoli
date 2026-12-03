@@ -878,6 +878,12 @@ class StavMasterWebsite {
         const container = document.getElementById('projectContent');
         if (!container) return;
         const images = Array.isArray(project.images) ? project.images.filter(Boolean) : [];
+        const specs = [
+            ['Plocha', project.area],
+            ['Doba realizácie', project.duration],
+            ['Cena', project.price],
+            ['Rok', project.year],
+        ].filter(([, value]) => value);
 
         container.innerHTML = `
       <div class="project-hero">
@@ -885,24 +891,14 @@ class StavMasterWebsite {
         <p class="project-subtitle">${project.subtitle}</p>
       </div>
 
-      <div class="project-specs">
-        <div class="project-spec">
-          <span class="project-spec__label">Plocha</span>
-          <span class="project-spec__value">${project.area}</span>
-        </div>
-        <div class="project-spec">
-          <span class="project-spec__label">Doba realizácie</span>
-          <span class="project-spec__value">${project.duration}</span>
-        </div>
-        <div class="project-spec">
-          <span class="project-spec__label">Cena</span>
-          <span class="project-spec__value">${project.price}</span>
-        </div>
-        <div class="project-spec">
-          <span class="project-spec__label">Rok</span>
-          <span class="project-spec__value">${project.year}</span>
-        </div>
-      </div>
+      ${specs.length ? `<div class="project-specs">
+        ${specs.map(([label, value]) => `
+          <div class="project-spec">
+            <span class="project-spec__label">${label}</span>
+            <span class="project-spec__value">${value}</span>
+          </div>
+        `).join('')}
+      </div>` : ''}
 
       <div class="project-gallery">
         <h3>Fotogaléria</h3>
