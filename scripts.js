@@ -259,13 +259,31 @@ class StavMasterWebsite {
         });
     }
 
+    prioritizeWorksOverview(photos) {
+        const firstByGroup = new Map();
+        const remaining = [];
+
+        for (const photo of photos) {
+            const group = photo.projectId
+                ? `project:${photo.projectId}`
+                : photo.types[0] && `type:${photo.types[0]}`;
+            if (!group || firstByGroup.has(group) || firstByGroup.size === CONFIG.WORKS_PAGE_SIZE) {
+                remaining.push(photo);
+                continue;
+            }
+            firstByGroup.set(group, photo);
+        }
+
+        return [...firstByGroup.values(), ...remaining];
+    }
+
     renderWorksGrid() {
         const state = this.worksState;
         const grid = document.getElementById('worksGrid');
         if (!grid || !state) return;
 
         state.filtered = state.filter === 'all'
-            ? state.photos
+            ? this.prioritizeWorksOverview(state.photos)
             : state.photos.filter(p => p.types.includes(state.filter));
 
         const shown = state.filtered.slice(0, state.visible);

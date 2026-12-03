@@ -479,6 +479,28 @@ body:has(.header--simple) main {
     }
 }
 
+@media (max-width: 767px) {
+    .hero__content::before {
+        content: "";
+        position: absolute;
+        inset: -4rem -1rem -3.5rem;
+        z-index: -1;
+        background: linear-gradient(transparent, var(--color-bg) 4rem);
+        opacity: 0.83;
+        pointer-events: none;
+    }
+
+    .hero__actions {
+        margin-bottom: 1.65rem;
+    }
+
+    .hero__actions .btn {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
 @keyframes heroDrift {
     from { transform: scale(1.04) translate3d(0, 0, 0); }
     to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
@@ -1227,6 +1249,16 @@ body:has(.header--simple) main {
         gap: 3rem;
         align-items: start;
     }
+
+    .contact__content > .contact-form {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .contact__info {
+        grid-column: 1;
+        grid-row: 1;
+    }
 }
 
 /* ===== FOOTER ===== */
@@ -1933,6 +1965,9 @@ html[data-theme="light"] .hero__veil {
 }
 html[data-theme="light"] .hero__title { color: var(--color-text); }
 html[data-theme="light"] .hero__line--accent { color: #d97706; }
+@media (max-width: 767px) {
+    html[data-theme="light"] .hero__line--accent { color: var(--color-accent-ink); }
+}
 html[data-theme="light"] .hero__subtitle,
 html[data-theme="light"] .hero__trust-item { color: rgba(28, 25, 23, 0.86); }
 html[data-theme="light"] .hero__trust-item strong { color: #1c1917; }
