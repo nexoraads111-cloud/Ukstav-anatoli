@@ -338,7 +338,7 @@ const PROJECTS = {
         order: 11,
         title: "Rodinný dom na kľúč",
         subtitle: "Jednopodlažný dom s krytou terasou a záhradou s bazénom",
-        description: "Realizáciu jednopodlažného rodinného domu v Kvetoslavove sme dokončili v októbri 2026. Fotografie zachytávajú priebeh výstavby aj hotový dom so svetlou fasádou, krytou terasou, záhradou s bazénom a dokončenou kúpeľňou.",
+        description: "Realizáciu jednopodlažného rodinného domu v Kvetoslavove sme dokončili v októbri 2026. Fotografie zachytávajú priebeh výstavby aj hotový dom so svetlou fasádou, krytou terasou a záhradou s bazénom.",
         location: "Kvetoslavov",
         duration: "5 mesiacov",
         completion: "október 2026",
