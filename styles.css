@@ -501,6 +501,12 @@ body:has(.header--simple) main {
     }
 }
 
+@media (max-width: 395px) {
+    .hero__title {
+        font-size: clamp(2rem, 10.5vw, 2.6rem);
+    }
+}
+
 @keyframes heroDrift {
     from { transform: scale(1.04) translate3d(0, 0, 0); }
     to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
