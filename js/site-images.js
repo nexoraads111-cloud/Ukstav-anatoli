@@ -52,7 +52,7 @@
     applyImg(document.querySelector('[data-image-slot="hero"]'), bySlot(rows, 'hero'))
     applyImg(document.querySelector('[data-image-slot="hero-light"]'), bySlot(rows, 'hero-light'))
 
-    ;['service-house', 'service-reconstruction', 'service-facade'].forEach((slot) => {
+    ;['service-house', 'service-reconstruction', 'service-facade', 'service-sauna'].forEach((slot) => {
       const row = bySlot(rows, slot)
       const card = document.querySelector(`[data-image-slot="${slot}"]`)
       if (card && row?.url) {
@@ -85,11 +85,8 @@
     // Tell the page the photo list is final (managed list, or the static fallback when null).
     window.UKSTAV_GALLERY_SETTLED = true
     if (window.app && typeof window.app.renderWorks === 'function') window.app.renderWorks()
-    if (window.location.pathname.includes('project.html') && window.app?.loadProject) {
-      const id = new URLSearchParams(window.location.search).get('id')
-      if (id && typeof PROJECTS !== 'undefined' && Object.prototype.hasOwnProperty.call(PROJECTS, id)) {
-        window.app.loadProject(PROJECTS[id])
-      }
+    if (document.getElementById('projectContent') && window.app?.initProjectPage) {
+      window.app.initProjectPage()
     }
   }
 })()

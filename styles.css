@@ -678,13 +678,99 @@ body:has(.header--simple) main {
         align-items: stretch;
         gap: 2.5rem;
     }
-    .services__grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
     .services__feature-media {
         height: 100%;
         min-height: 420px;
         clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+    }
+}
+
+@media (min-width: 640px) {
+    .services__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ===== FEATURED PROJECTS ===== */
+.portfolio-picks {
+    margin: 0 0 1.75rem;
+}
+
+.portfolio-picks h3 {
+    margin-bottom: 0.75rem;
+    font: 700 1rem/1.35 var(--font-display);
+}
+
+.portfolio-picks__grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.portfolio-pick {
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    color: var(--color-text);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.portfolio-pick:hover,
+.portfolio-pick:focus-visible {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-glow);
+}
+
+.portfolio-pick > img {
+    width: 100%;
+    height: 100%;
+    min-height: 120px;
+    object-fit: cover;
+}
+
+.portfolio-pick__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 1rem;
+}
+
+.portfolio-pick__body strong {
+    font: 700 0.95rem/1.35 var(--font-display);
+}
+
+.portfolio-pick__body > span {
+    color: var(--color-accent-ink);
+    font-size: 0.87rem;
+    font-weight: 600;
+}
+
+.project-case-cover {
+    margin: 0 0 var(--space-8);
+}
+
+.project-case-cover img {
+    width: 100%;
+    max-height: 560px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+}
+
+@media (min-width: 700px) {
+    .portfolio-picks__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .portfolio-pick {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .portfolio-pick > img {
+        aspect-ratio: 3 / 2;
     }
 }
 

@@ -14,6 +14,8 @@ const CONFIG = {
     // Max time we wait for Supabase before showing the gallery from the static fallback
     GALLERY_WAIT_MS: 3500,
     SAVE_TIMEOUT_MS: 6000,
+    SAVE_FAILURE_MESSAGE: 'Požiadavku sa nepodarilo odoslať. Skúste to prosím znova alebo nám zavolajte na +421 950 405 659.',
+    SAVE_UNCONFIRMED_MESSAGE: 'Odoslanie požiadavky sa nepodarilo potvrdiť. Môžete si ho overiť na +421 950 405 659.',
 };
 
 // ===== UTILITY FUNCTIONS =====
@@ -105,8 +107,7 @@ class StavMasterWebsite {
         this.initializeComponents();
         this.initWorks();
 
-        // Check if we're on project page
-        if (window.location.pathname.includes('project.html')) {
+        if (document.getElementById('projectContent')) {
             this.initProjectPage();
         }
     }
@@ -530,6 +531,7 @@ class StavMasterWebsite {
         try {
             const result = await this.sendRequest({ ...data, source: 'contact' });
             this.showSuccessModal(null, result);
+            if (!result.saved) return;
             form.reset();
 
             // Clear validation states
@@ -562,6 +564,7 @@ class StavMasterWebsite {
             return;
         }
 
+        form.querySelector('.form-error-message')?.remove();
         const submitBtn = form.querySelector('button[type="submit"]');
         const originalText = submitBtn.textContent;
         submitBtn.textContent = 'Odosielam...';
@@ -569,11 +572,15 @@ class StavMasterWebsite {
 
         try {
             const result = await this.sendRequest({ ...data, source: 'quick' });
+            if (!result.saved) {
+                this.showFormError(result.message || CONFIG.SAVE_FAILURE_MESSAGE, form);
+                return;
+            }
             this.closeContactModal();
             this.showSuccessModal(data.callback_time, result);
             form.reset();
         } catch (error) {
-            alert(error?.message || 'Nastala chyba pri odosielaní. Skúste znova.');
+            this.showFormError(CONFIG.SAVE_FAILURE_MESSAGE, form);
             console.error('Quick form submission error:', error);
         } finally {
             submitBtn.textContent = originalText;
@@ -583,7 +590,7 @@ class StavMasterWebsite {
 
     /**
      * Saves the request in Supabase (leads table, visible in admin). A database trigger then notifies
-     * the team on Telegram (see supabase/functions/notify-lead). Returns { saved, bot? }.
+     * the team on Telegram (see supabase/functions/notify-lead).
      */
     async sendRequest(data) {
         // Honeypot: bots fill hidden fields. Pretend success, send nothing.
@@ -591,17 +598,27 @@ class StavMasterWebsite {
             return { saved: true, bot: true };
         }
 
-        let saved = false;
+        const timeoutError = new Error('timeout');
+        let timeout;
         try {
             await Promise.race([
                 this.submitFormData(data),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), CONFIG.SAVE_TIMEOUT_MS)),
+                new Promise((_, reject) => {
+                    timeout = setTimeout(() => reject(timeoutError), CONFIG.SAVE_TIMEOUT_MS);
+                }),
             ]);
-            saved = true;
+            return { saved: true };
         } catch (err) {
-            console.error('Lead not saved to Supabase:', err);
+            const unconfirmed = err === timeoutError;
+            console.error('Could not confirm lead was saved to Supabase:', err);
+            return {
+                saved: false,
+                unconfirmed,
+                message: unconfirmed ? CONFIG.SAVE_UNCONFIRMED_MESSAGE : CONFIG.SAVE_FAILURE_MESSAGE,
+            };
+        } finally {
+            clearTimeout(timeout);
         }
-        return { saved };
     }
 
     async submitFormData(data) {
@@ -617,12 +634,13 @@ class StavMasterWebsite {
         }
     }
 
-    showFormError(message) {
-        // Create or update error message
-        let errorDiv = document.querySelector('.form-error-message');
+    showFormError(message, form = document.getElementById('contactForm')) {
+        if (!form) return;
+        let errorDiv = form.querySelector('.form-error-message');
         if (!errorDiv) {
             errorDiv = document.createElement('div');
             errorDiv.className = 'form-error-message';
+            errorDiv.setAttribute('role', 'alert');
             errorDiv.style.cssText = `
         background: var(--color-error);
         color: white;
@@ -635,11 +653,8 @@ class StavMasterWebsite {
 
         errorDiv.textContent = message;
 
-        const form = document.querySelector('.contact-form, .modal__form');
-        if (form) {
-            form.insertBefore(errorDiv, form.firstChild);
-            setTimeout(() => errorDiv.remove(), 5000);
-        }
+        form.insertBefore(errorDiv, form.querySelector('button[type="submit"]'));
+        setTimeout(() => errorDiv.remove(), 5000);
     }
 
     setupIntersectionObserver() {
@@ -858,8 +873,10 @@ class StavMasterWebsite {
 
     // ===== PROJECT PAGE FUNCTIONALITY =====
     initProjectPage() {
+        const container = document.getElementById('projectContent');
+        if (!container) return;
         const urlParams = new URLSearchParams(window.location.search);
-        const projectId = urlParams.get('id');
+        const projectId = container.dataset.projectId || urlParams.get('id');
 
         if (!projectId || !Object.prototype.hasOwnProperty.call(PROJECTS, projectId)) {
             this.showProjectError();
@@ -881,6 +898,35 @@ class StavMasterWebsite {
         const container = document.getElementById('projectContent');
         if (!container) return;
         const images = Array.isArray(project.images) ? project.images.filter(Boolean) : [];
+        const galleryMarkup = images.length ? `<div class="gallery-grid">
+          ${images.map((img, index) => `
+            <div class="gallery-item" onclick="openLightbox(${index})" role="button" tabindex="0" aria-label="Otvoriť obrázok ${index + 1}">
+              <img src="${img}" alt="${project.title} - foto ${index + 1}" loading="lazy" width="300" height="250">
+            </div>
+          `).join('')}
+        </div>` : '<p class="loading">Fotky k tomuto projektu pripravujeme.</p>';
+        const staticGallery = container.querySelector('[data-project-gallery]');
+        if (staticGallery) staticGallery.innerHTML = galleryMarkup;
+        else this.renderProjectDetail(container, project, galleryMarkup);
+
+        this.lightboxImages = images.map((src, index) => ({
+            src,
+            title: project.title,
+            alt: `${project.title} - foto ${index + 1}`,
+        }));
+
+        if (!staticGallery) {
+            document.title = `${project.title} - UKstav`;
+            if (project.detailPath) {
+                const canonical = document.head.querySelector('link[rel="canonical"]') ||
+                    document.head.appendChild(document.createElement('link'));
+                canonical.rel = 'canonical';
+                canonical.href = new URL(project.detailPath, window.location.origin).href;
+            }
+        }
+    }
+
+    renderProjectDetail(container, project, galleryMarkup) {
         const specs = [
             ['Lokalita', project.location],
             ['Plocha', project.area],
@@ -906,13 +952,7 @@ class StavMasterWebsite {
 
       <div class="project-gallery">
         <h3>Fotogaléria</h3>
-        ${images.length ? `<div class="gallery-grid">
-          ${images.map((img, index) => `
-            <div class="gallery-item" onclick="openLightbox(${index})" role="button" tabindex="0" aria-label="Otvoriť obrázok ${index + 1}">
-              <img src="${img}" alt="${project.title} - foto ${index + 1}" loading="lazy" width="300" height="250">
-            </div>
-          `).join('')}
-        </div>` : '<p class="loading">Fotky k tomuto projektu pripravujeme.</p>'}
+        ${galleryMarkup}
       </div>
 
       <div class="project-description">
@@ -921,15 +961,6 @@ class StavMasterWebsite {
       </div>
     `;
 
-        // Store images for lightbox
-        this.lightboxImages = images.map((src, index) => ({
-            src,
-            title: project.title,
-            alt: `${project.title} - foto ${index + 1}`,
-        }));
-
-        // Update page title
-        document.title = `${project.title} - UKstav`;
     }
 
     showProjectError() {
@@ -991,11 +1022,12 @@ class StavMasterWebsite {
                 ? `Zavoláme vám ${callbackTime}.`
                 : 'Spojíme sa s vami do 2 hodín.';
         } else {
-            message = 'Požiadavku sa nepodarilo odoslať. Skúste to prosím znova alebo nám zavolajte na +421 950 405 659.';
+            message = result.message || CONFIG.SAVE_FAILURE_MESSAGE;
         }
         messageElement.textContent = message;
         if (titleElement) {
-            titleElement.textContent = failed ? 'Požiadavka sa neodoslala' : 'Ďakujeme za požiadavku!';
+            if (result.unconfirmed) titleElement.textContent = 'Odoslanie sa nepotvrdilo';
+            else titleElement.textContent = failed ? 'Požiadavka sa neodoslala' : 'Ďakujeme za požiadavku!';
         }
         if (callLink) callLink.hidden = !failed;
 
@@ -1084,7 +1116,7 @@ class StavMasterWebsite {
             }
             if (typeof item === 'object' && item.projectId && Object.prototype.hasOwnProperty.call(PROJECTS, item.projectId)) {
                 const link = document.createElement('a');
-                link.href = `project.html?id=${encodeURIComponent(item.projectId)}`;
+                link.href = PROJECTS[item.projectId].detailPath || `project.html?id=${encodeURIComponent(item.projectId)}`;
                 link.className = 'lightbox__link';
                 link.textContent = 'Podrobnosti projektu →';
                 caption.append(' ', link);

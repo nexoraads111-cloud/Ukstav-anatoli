@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=9">
+    <link rel="stylesheet" href="styles.css?v=10">
     <script src="js/theme.js?v=6"></script>
     <link rel="icon" type="image/png" href="images/ukstav_logo_2.png">
     <meta name="google-site-verification" content="Wkxy2vuEmjg1KrwNQ_FGuvrk40SmEKu09rkTm9rGrJ4" />
@@ -128,6 +128,10 @@
                             </span>
                             <span class="service-card__title">Fasády a zateplenie</span>
                         </button>
+                        <button type="button" class="service-card" data-filter="sauna" data-image-slot="service-sauna" style="--card-image:url('images/sauna-na-kluc-cover.jpg')">
+                            <span class="service-card__shade"></span>
+                            <span class="service-card__title">Sauna na kľúč</span>
+                        </button>
                     </div>
                 </div>
                 <aside class="services__feature">
@@ -146,6 +150,32 @@
                 <h2 class="section-title">Realizácie</h2>
                 <p class="section-lead">Skutočné fotografie z našich stavieb v Bratislave a okolí — vyberte typ prác.</p>
             </div>
+            <section class="portfolio-picks" aria-labelledby="portfolio-picks-title">
+                <h3 id="portfolio-picks-title">Vybrané projekty</h3>
+                <div class="portfolio-picks__grid">
+                    <a class="portfolio-pick" href="/realizacie/kvetoslavov/">
+                        <img src="https://gqcogdqqgxzuteaoaxza.supabase.co/storage/v1/object/public/site-images/6a68d3ee-7ac3-4a13-9023-183a00a6e7f8/016075a2-f56e-4fe6-8d5e-2163c1a29d99.jpg" alt="" width="360" height="240" loading="lazy" decoding="async">
+                        <div class="portfolio-pick__body">
+                            <strong>Rodinný dom na kľúč v Kvetoslavove</strong>
+                            <span>Pozrieť projekt <span aria-hidden="true">→</span></span>
+                        </div>
+                    </a>
+                    <a class="portfolio-pick" href="/project.html?id=project3">
+                        <img src="/images/thumbs/project3-17.jpg" alt="" width="360" height="240" loading="lazy" decoding="async">
+                        <div class="portfolio-pick__body">
+                            <strong>Výmena a zateplenie strechy</strong>
+                            <span>Pozrieť projekt <span aria-hidden="true">→</span></span>
+                        </div>
+                    </a>
+                    <a class="portfolio-pick" href="/project.html?id=project5">
+                        <img src="/images/thumbs/project5-4.jpg" alt="" width="360" height="240" loading="lazy" decoding="async">
+                        <div class="portfolio-pick__body">
+                            <strong>Rekonštrukcia trojizbového bytu</strong>
+                            <span>Pozrieť projekt <span aria-hidden="true">→</span></span>
+                        </div>
+                    </a>
+                </div>
+            </section>
             <div class="works-filters" id="worksFilters" role="toolbar" aria-label="Filter realizácií"></div>
             <p class="works-status" id="worksStatus" role="status" aria-live="polite"></p>
             <div class="works-grid" id="worksGrid"></div>
@@ -506,10 +536,10 @@
 
 <script src="js/supabase-config.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/supabase-client.js?v=7"></script>
-<script src="projects.js?v=10"></script>
-<script src="scripts.js?v=10"></script>
-<script src="js/site-images.js?v=6"></script>
+<script src="js/supabase-client.js?v=8"></script>
+<script src="projects.js?v=11"></script>
+<script src="scripts.js?v=11"></script>
+<script src="js/site-images.js?v=7"></script>
 <script src="cookie-consent.js"></script>
 </body>
 </html>

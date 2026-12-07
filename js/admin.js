@@ -460,7 +460,7 @@
               ${
                 row.status === 'pending'
                   ? `<button type="button" class="btn btn-primary" data-review-accept="${escapeAttr(row.id)}">Prijať</button>`
-                  : ''
+                  : `<button type="button" class="btn btn-outline" data-review-hide="${escapeAttr(row.id)}">Skryť z webu</button>`
               }
               <button type="button" class="btn btn-danger" data-review-delete="${escapeAttr(row.id)}">Zmazať</button>
             </div>
@@ -932,7 +932,7 @@
 
   reviewsList?.addEventListener('click', async (e) => {
     if (demoMode) {
-      if (e.target.closest('[data-review-accept], [data-review-delete]')) {
+      if (e.target.closest('[data-review-accept], [data-review-hide], [data-review-delete]')) {
         message('V ukážke sa zmeny neukladajú.', 'info')
       }
       return
@@ -946,6 +946,17 @@
         await refreshReviews()
       } catch (err) {
         message(`Prijatie zlyhalo: ${reviewsApi.formatError?.(err) || err.message}`, 'error')
+      }
+      return
+    }
+    const hideBtn = e.target.closest('[data-review-hide]')
+    if (hideBtn) {
+      try {
+        await reviewsApi.hideReview(hideBtn.getAttribute('data-review-hide'))
+        message('Recenzia je skrytá z webu.', 'ok')
+        await refreshReviews()
+      } catch (err) {
+        message(`Skrytie zlyhalo: ${reviewsApi.formatError?.(err) || err.message}`, 'error')
       }
       return
     }

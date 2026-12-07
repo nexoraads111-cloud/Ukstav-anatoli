@@ -55,6 +55,7 @@
       { slot: 'service-house', label: 'Karta — Domy na kľúč' },
       { slot: 'service-reconstruction', label: 'Karta — Rekonštrukcie' },
       { slot: 'service-facade', label: 'Karta — Fasády a zateplenie' },
+      { slot: 'service-sauna', label: 'Karta — Sauna na kľúč' },
       { slot: 'service-featured', label: 'Veľká fotka vpravo' },
     ],
     team: [
@@ -531,11 +532,19 @@
     return { ok: true }
   }
 
-  async function acceptReview(id) {
+  async function setReviewStatus(id, status) {
     if (!db) throw new Error('Supabase nie je nakonfigurovaný.')
     if (!id) throw new Error('Chýba id recenzie.')
-    const { error } = await db.from('reviews').update({ status: 'accepted' }).eq('id', id)
+    const { error } = await db.from('reviews').update({ status }).eq('id', id)
     if (error) throw error
+  }
+
+  function acceptReview(id) {
+    return setReviewStatus(id, 'accepted')
+  }
+
+  function hideReview(id) {
+    return setReviewStatus(id, 'pending')
   }
 
   async function deleteReview(id) {
@@ -584,6 +593,7 @@
     fetchReviews,
     submitReview,
     acceptReview,
+    hideReview,
     deleteReview,
   }
 

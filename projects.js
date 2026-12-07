@@ -335,6 +335,7 @@ const PROJECTS = {
     },
     "rodinny-dom-na-kluc": {
         projectId: "rodinny-dom-na-kluc",
+        detailPath: "/realizacie/kvetoslavov/",
         order: 11,
         title: "Rodinný dom na kľúč",
         subtitle: "Jednopodlažný dom s krytou terasou a záhradou s bazénom",
@@ -344,6 +345,16 @@ const PROJECTS = {
         completion: "október 2026",
         price: "220 000 €",
         keywords: ["house"],
+        images: [],
+    },
+    "sauna-na-kluc": {
+        projectId: "sauna-na-kluc",
+        order: 12,
+        title: "Sauna na kľúč",
+        subtitle: "Drevená sauna s presklenou stenou",
+        description: "Drevený obklad, dvojúrovňové lavice a presklená stena s výhľadom do záhrady. Fotografie ukazujú hotový interiér sauny, vstup a detaily vyhotovenia.",
+        keywords: ["sauna"],
+        thumbnail: "images/sauna-na-kluc-cover.jpg",
         images: [],
     },
 };
@@ -366,6 +377,7 @@ const WORK_TYPES = [
     { key: "roof", label: "Strechy" },
     { key: "facade", label: "Fasády a zateplenie" },
     { key: "outdoor", label: "Chodníky a exteriér" },
+    { key: "sauna", label: "Sauna na kľúč" },
 ];
 
 // Small (640px) preview generated into images/thumbs/ for the grid; full photo opens in the lightbox.
