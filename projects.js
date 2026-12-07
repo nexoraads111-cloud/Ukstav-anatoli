@@ -357,6 +357,16 @@ const PROJECTS = {
         thumbnail: "images/sauna-na-kluc-cover.jpg",
         images: [],
     },
+    "sprchovy-kut-podomietkova-bateria": {
+        projectId: "sprchovy-kut-podomietkova-bateria",
+        order: 13,
+        title: "Moderný sprchový kút s podomietkovou batériou",
+        subtitle: "Podomietkové rozvody, stropná sprcha a čierne armatúry",
+        description: "Moderný sprchový kút so sklenenou zástenou, stropnou sprchou a čiernou podomietkovou batériou. Súčasťou realizácie je obložená lavica, lineárny odtok a osvetlená nika. Vo fotogalérii je hotový výsledok aj postup montáže: rozvody pred zakrytím, príprava stropnej sprchy a kladenie obkladu.",
+        keywords: ["bathroom_kitchen"],
+        thumbnail: "images/sprchovy-kut-podomietkova-bateria.jpg",
+        images: [],
+    },
 };
 
 // Expose for admin CMS / site-images (script `const` is not on window)
