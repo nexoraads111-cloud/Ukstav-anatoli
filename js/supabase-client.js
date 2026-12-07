@@ -54,7 +54,7 @@
     services: [
       { slot: 'service-house', label: 'Karta — Domy na kľúč' },
       { slot: 'service-reconstruction', label: 'Karta — Rekonštrukcie' },
-      { slot: 'service-facade', label: 'Karta — Fasády a interiéry' },
+      { slot: 'service-facade', label: 'Karta — Fasády a zateplenie' },
       { slot: 'service-featured', label: 'Veľká fotka vpravo' },
     ],
     team: [

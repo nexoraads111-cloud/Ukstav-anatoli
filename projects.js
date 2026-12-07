@@ -357,9 +357,7 @@ function getOrderedProjectKeys() {
 }
 
 // ===== UNIFIED PORTFOLIO (Realizácie + Galéria v jednom) =====
-// Filter categories shown as chips on the homepage. A photo belongs to a category
-// when its project has the matching keyword (above) or when the photo itself was
-// tagged with it in the admin panel.
+// Categories used by the homepage filters and the per-photo tags in the admin.
 const WORK_TYPES = [
     { key: "house", label: "Domy na kľúč" },
     { key: "reconstruction", label: "Rekonštrukcie" },
@@ -377,18 +375,150 @@ function workThumb(path) {
     return m ? `images/thumbs/${m[1]}.jpg` : path;
 }
 
-function projectWorkTypes(project) {
-    const kw = (project && project.keywords) || [];
-    return WORK_TYPES.filter((t) => kw.includes(t.key)).map((t) => t.key);
-}
+// Reviewed tags for the bundled photos, used only if the managed gallery is unavailable.
+const STATIC_PHOTO_TYPES = {
+    "images/project1-0-1.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project1-0-2.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project1-1.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-10.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-11.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-2-1.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-2.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-3.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-4-1.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-4.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-5.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-6.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-7.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-8.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project1-9.jpg": ["reconstruction", "bathroom_kitchen"],
+    "images/project10-1.jpeg": ["reconstruction"],
+    "images/project10-10.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project10-11.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project10-12.jpeg": ["reconstruction"],
+    "images/project10-13.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project10-2.jpeg": ["reconstruction"],
+    "images/project10-3.jpeg": ["reconstruction"],
+    "images/project10-4.jpeg": ["reconstruction"],
+    "images/project10-5.jpeg": ["reconstruction"],
+    "images/project10-6.jpeg": ["reconstruction"],
+    "images/project10-7.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project10-8.jpeg": ["reconstruction"],
+    "images/project10-9.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project2-0-0.jpeg": ["house"],
+    "images/project2-0-1.jpeg": ["house"],
+    "images/project2-0-2.jpeg": ["house"],
+    "images/project2-0-3.jpeg": ["house"],
+    "images/project2-0-4.jpeg": ["house"],
+    "images/project2-1.jpg": ["house"],
+    "images/project2-10.jpg": ["house"],
+    "images/project2-2-1.jpeg": ["house"],
+    "images/project2-2-3.jpeg": ["house"],
+    "images/project2-2.jpg": ["house"],
+    "images/project2-3.jpg": ["house"],
+    "images/project2-4.jpg": ["house"],
+    "images/project2-5.jpg": ["house"],
+    "images/project2-6.jpg": ["house"],
+    "images/project2-7.jpg": ["house"],
+    "images/project2-8-1.jpeg": ["house"],
+    "images/project2-8-2.jpeg": ["house"],
+    "images/project2-8-3.jpeg": ["house"],
+    "images/project2-8.jpg": ["house"],
+    "images/project2-9-1.jpeg": ["house"],
+    "images/project2-9.jpg": ["house"],
+    "images/project3-1-1.jpeg": ["facade"],
+    "images/project3-1-2.jpeg": ["facade"],
+    "images/project3-1-3.jpeg": ["facade"],
+    "images/project3-1-4.jpeg": ["facade"],
+    "images/project3-1.jpg": ["roof"],
+    "images/project3-10.jpg": ["roof"],
+    "images/project3-11.jpg": ["roof"],
+    "images/project3-12.jpg": ["facade"],
+    "images/project3-13.jpg": ["roof"],
+    "images/project3-14.jpg": ["roof"],
+    "images/project3-15.jpg": ["roof"],
+    "images/project3-16.jpg": ["roof"],
+    "images/project3-17.jpg": ["roof"],
+    "images/project3-2.jpg": ["roof"],
+    "images/project3-3.jpg": ["roof"],
+    "images/project3-4.jpg": ["roof"],
+    "images/project3-5-1.jpg": ["roof"],
+    "images/project3-5-2.jpg": ["roof"],
+    "images/project3-5.jpg": ["roof"],
+    "images/project3-6.jpg": ["roof"],
+    "images/project3-7.jpg": ["facade"],
+    "images/project3-8.jpg": ["facade"],
+    "images/project3-9-1.jpeg": ["roof"],
+    "images/project3-9-2.jpeg": ["roof"],
+    "images/project3-9.jpg": ["roof", "facade"],
+    "images/project4-1.jpeg": ["tiles", "outdoor"],
+    "images/project4-10.jpeg": ["outdoor"],
+    "images/project4-11.jpeg": ["tiles", "outdoor"],
+    "images/project4-12.jpeg": ["outdoor"],
+    "images/project4-13.jpeg": ["tiles", "outdoor"],
+    "images/project4-14.jpeg": ["outdoor"],
+    "images/project4-2.jpeg": ["tiles", "outdoor"],
+    "images/project4-3.jpeg": ["tiles", "outdoor"],
+    "images/project4-4.jpeg": ["tiles", "outdoor"],
+    "images/project4-5.jpeg": ["tiles", "outdoor"],
+    "images/project4-6.jpeg": ["tiles", "outdoor"],
+    "images/project4-7.jpeg": ["tiles", "outdoor"],
+    "images/project4-8.jpeg": ["tiles", "outdoor"],
+    "images/project4-9.jpeg": ["outdoor"],
+    "images/project5-1.jpeg": ["reconstruction"],
+    "images/project5-10.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project5-11.jpeg": ["reconstruction"],
+    "images/project5-12.jpeg": ["reconstruction"],
+    "images/project5-13.jpeg": ["reconstruction", "tiles"],
+    "images/project5-14.jpeg": ["reconstruction"],
+    "images/project5-15.jpeg": ["reconstruction"],
+    "images/project5-16.jpeg": ["reconstruction", "tiles"],
+    "images/project5-17.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project5-18.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project5-2.jpeg": ["reconstruction"],
+    "images/project5-3.jpeg": ["reconstruction"],
+    "images/project5-4.jpeg": ["reconstruction", "tiles"],
+    "images/project5-5.jpeg": ["reconstruction"],
+    "images/project5-6.jpeg": ["reconstruction"],
+    "images/project5-7.jpeg": ["reconstruction", "tiles"],
+    "images/project5-8.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project5-9.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project6-1.jpeg": ["outdoor"],
+    "images/project6-2.jpeg": ["outdoor"],
+    "images/project6-3.jpeg": ["outdoor"],
+    "images/project6-4.jpeg": ["outdoor"],
+    "images/project6-5.jpeg": ["outdoor"],
+    "images/project6-6.jpeg": ["outdoor"],
+    "images/project6-7.jpeg": ["outdoor"],
+    "images/project6-8.jpeg": ["outdoor"],
+    "images/project7-1.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project7-2-1.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project7-2.jpeg": ["reconstruction", "bathroom_kitchen"],
+    "images/project7-3.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project7-4.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project7-5.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project7-6.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project8-1.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project8-2.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project8-3.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project8-4.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project8-5.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project8-6.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-1.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-2.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-3.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-4.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-5.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-6.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+    "images/project9-7.jpeg": ["reconstruction", "bathroom_kitchen", "tiles"],
+};
 
 /**
  * Flat list of every portfolio photo for the "Realizácie" grid.
  *  - rows = array  -> the gallery is managed in the admin (Supabase): exactly these photos,
  *                     in the order set there (hidden ones are already filtered out).
  *  - rows = null   -> Supabase unavailable: fall back to the static projects below.
- * A photo without work types inherits the types of its project; without a project it
- * only shows under "Všetko".
+ * A managed photo without tags stays in "Všetko". Its project only supplies the display name and link.
  */
 function buildPortfolioPhotos(rows) {
     const photos = [];
@@ -396,8 +526,7 @@ function buildPortfolioPhotos(rows) {
     if (Array.isArray(rows)) {
         rows.forEach((row) => {
             const project = row.projectId && PROJECTS[row.projectId] ? PROJECTS[row.projectId] : null;
-            let rowTypes = (row.workTypes || []).filter((k) => types.has(k));
-            if (!rowTypes.length && project) rowTypes = projectWorkTypes(project);
+            const rowTypes = [...new Set((row.workTypes || []).filter((k) => types.has(k)))];
             const title = row.alt || (project ? project.title : "Realizácia UKSTAV");
             photos.push({
                 id: `db/${row.id}`,
@@ -415,7 +544,6 @@ function buildPortfolioPhotos(rows) {
     }
     getOrderedProjectKeys().forEach((pid) => {
         const project = PROJECTS[pid];
-        const projectTypes = projectWorkTypes(project);
         (project.images || []).forEach((src, index) => {
             if (!src) return;
             photos.push({
@@ -426,7 +554,7 @@ function buildPortfolioPhotos(rows) {
                 title: project.title,
                 subtitle: project.subtitle,
                 projectId: pid,
-                types: projectTypes,
+                types: STATIC_PHOTO_TYPES[src] || [],
                 source: "static",
             });
         });

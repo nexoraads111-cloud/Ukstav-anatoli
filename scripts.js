@@ -237,10 +237,8 @@ class StavMasterWebsite {
         WORK_TYPES.forEach(t => { counts[t.key] = 0; });
         state.photos.forEach(p => p.types.forEach(k => { if (k in counts) counts[k] += 1; }));
 
-        // A filter that has no photos at all would just show an empty page — hide it.
         const items = [{ key: 'all', label: 'Všetko', count: state.photos.length }]
-            .concat(WORK_TYPES.filter(t => counts[t.key] > 0).map(t => ({ key: t.key, label: t.label, count: counts[t.key] })));
-        if (!items.some(i => i.key === state.filter)) state.filter = 'all';
+            .concat(WORK_TYPES.map(t => ({ key: t.key, label: t.label, count: counts[t.key] })));
 
         root.replaceChildren();
         items.forEach(item => {
@@ -282,9 +280,10 @@ class StavMasterWebsite {
         const grid = document.getElementById('worksGrid');
         if (!grid || !state) return;
 
-        state.filtered = state.filter === 'all'
-            ? this.prioritizeWorksOverview(state.photos)
-            : state.photos.filter(p => p.types.includes(state.filter));
+        const matchingPhotos = state.filter === 'all'
+            ? state.photos
+            : state.photos.filter(photo => photo.types.includes(state.filter));
+        state.filtered = this.prioritizeWorksOverview(matchingPhotos);
 
         const shown = state.filtered.slice(0, state.visible);
         grid.replaceChildren();
@@ -321,9 +320,13 @@ class StavMasterWebsite {
 
         const status = document.getElementById('worksStatus');
         if (status) {
-            status.textContent = state.filtered.length
-                ? `Zobrazených ${shown.length} z ${state.filtered.length} fotiek`
-                : 'V tejto kategórii zatiaľ nie sú fotky.';
+            if (this.galleryPending()) {
+                status.textContent = 'Načítavam fotky…';
+            } else {
+                status.textContent = state.filtered.length
+                    ? `Zobrazených ${shown.length} z ${state.filtered.length} fotiek`
+                    : 'V tejto kategórii zatiaľ nie sú fotky.';
+            }
         }
 
         const loadMore = document.getElementById('loadMoreBtn');
