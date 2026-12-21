@@ -11,8 +11,6 @@ const PROJECTS = {
         year: "2025",
         keywords: ["bathroom", "reconstruction", "tiles", "bathroom_kitchen"],
         images: [
-            "images/project1-0-1.jpeg",
-            "images/project1-0-2.jpeg",
             "images/project1-1.jpg",
             "images/project1-2.jpg",
             "images/project1-2-1.jpeg",
@@ -26,6 +24,8 @@ const PROJECTS = {
             "images/project1-9.jpg",
             "images/project1-10.jpg",
             "images/project1-11.jpg",
+            "images/project1-0-1.jpeg",
+            "images/project1-0-2.jpeg",
         ],
         thumbnail: "images/project1-1-0.jpg",
         gallery: [
@@ -547,10 +547,11 @@ function portfolioPhotoPriority(photo) {
     const path = String(photo.src || "").split("?")[0];
     if (/\/project10-1\.(jpeg|jpg)$/i.test(path)) return 0;
     if (photo.projectId === "sprchovy-kut-podomietkova-bateria") return 1;
-    if (/\/project1-0-1\.(jpeg|jpg)$/i.test(path)) return 2;
+    if (/\/project1-1\.(jpeg|jpg)$/i.test(path)) return 2;
     if (photo.projectId === "sauna-na-kluc") return 3;
     if (path.endsWith("26297695-5a8a-4efe-9c72-95e07f44ab19.jpg")) return 4;
     if (/\/project5-4\.(jpeg|jpg)$/i.test(path)) return 5;
+    if (/\/project1-0-[12]\.(jpeg|jpg)$/i.test(path)) return 200;
     return 100;
 }
 
