@@ -142,7 +142,9 @@ class StavMasterWebsite {
                 const filter = card.dataset.filter;
                 if (!filter) return;
                 this.setWorksFilter(filter);
-                Utils.smoothScroll('#works');
+                const archive = document.getElementById('galleryArchive');
+                if (archive) { archive.open = true; Utils.smoothScroll('#galleryArchive'); }
+                else Utils.smoothScroll('#works');
             });
             card.style.cursor = 'pointer';
         });
@@ -167,6 +169,8 @@ class StavMasterWebsite {
         const fromUrl = new URLSearchParams(window.location.search).get('filter');
         if (fromUrl && WORK_TYPES.some(t => t.key === fromUrl)) {
             this.worksState.filter = fromUrl;
+            const archive = document.getElementById('galleryArchive');
+            if (archive) archive.open = true;
         }
 
         const loadMore = document.getElementById('loadMoreBtn');
