@@ -542,13 +542,33 @@ const STATIC_PHOTO_TYPES = {
  *  - rows = null   -> Supabase unavailable: fall back to the static projects below.
  * A managed photo without tags stays in "Všetko". Its project only supplies the display name and link.
  */
+// Lead with selected completed work, preserving the original order of all other photos.
+function portfolioPhotoPriority(photo) {
+    const path = String(photo.src || "").split("?")[0];
+    if (/\/project10-1\.(jpeg|jpg)$/i.test(path)) return 0;
+    if (photo.projectId === "sprchovy-kut-podomietkova-bateria") return 1;
+    if (/\/project1-0-1\.(jpeg|jpg)$/i.test(path)) return 2;
+    if (photo.projectId === "sauna-na-kluc") return 3;
+    if (path.endsWith("26297695-5a8a-4efe-9c72-95e07f44ab19.jpg")) return 4;
+    if (/\/project5-4\.(jpeg|jpg)$/i.test(path)) return 5;
+    return 100;
+}
+
+function sortPortfolioPhotos(photos) {
+    return photos.sort((a, b) => portfolioPhotoPriority(a) - portfolioPhotoPriority(b));
+}
+
 function buildPortfolioPhotos(rows) {
     const photos = [];
     const types = new Set(WORK_TYPES.map((t) => t.key));
     if (Array.isArray(rows)) {
         rows.forEach((row) => {
             const project = row.projectId && PROJECTS[row.projectId] ? PROJECTS[row.projectId] : null;
-            const rowTypes = [...new Set((row.workTypes || []).filter((k) => types.has(k)))];
+            let rowTypes = [...new Set((row.workTypes || []).filter((k) => types.has(k)))];
+            // A standalone modern shower is not a sauna; keep it in bathroom works.
+            if (row.projectId === "sprchovy-kut-podomietkova-bateria") {
+                rowTypes = [...new Set([...rowTypes.filter(k => k !== "sauna"), "bathroom_kitchen"])];
+            }
             const title = row.alt || (project ? project.title : "Realizácia UKSTAV");
             photos.push({
                 id: `db/${row.id}`,
@@ -562,7 +582,7 @@ function buildPortfolioPhotos(rows) {
                 source: "db",
             });
         });
-        return photos;
+        return sortPortfolioPhotos(photos);
     }
     getOrderedProjectKeys().forEach((pid) => {
         const project = PROJECTS[pid];
@@ -581,5 +601,5 @@ function buildPortfolioPhotos(rows) {
             });
         });
     });
-    return photos;
+    return sortPortfolioPhotos(photos);
 }
