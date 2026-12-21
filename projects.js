@@ -1,4 +1,28 @@
 const PROJECTS = {
+    "rekonstrukcia-dvojizboveho-bytu": {
+    "projectId": "rekonstrukcia-dvojizboveho-bytu",
+    "order": 0,
+    "title": "Rekonštrukcia dvojizbového bytu v centre Bratislavy",
+    "subtitle": "Moderný interiér, dekoratívne steny a montáž dizajnového nábytku",
+    "description": "Rekonštrukcia dvojizbového bytu v centre Bratislavy s dôrazom na detail a zladenie interiéru. Súčasťou našej realizácie boli dekoratívne povrchové úpravy stien, montáž dizajnového nábytku vrátane kuchynskej linky a vstavaných zostáv, ako aj osadenie osvetlenia. Fotografie zachytávajú obývaciu izbu prepojenú s kuchyňou, spálňu, kúpeľňu a detaily interiéru. Kombinácia drevených povrchov, sklených vitrín a integrovaného osvetlenia vytvára elegantný a funkčný priestor.",
+    "location": "Bratislava – centrum",
+    "keywords": [
+        "reconstruction",
+        "apartment",
+        "bathroom_kitchen"
+    ],
+    "localPortfolio": true,
+    "images": [
+        "images/byt-2izb-7958.jpg",
+        "images/byt-2izb-7955.jpg",
+        "images/byt-2izb-7949.jpg",
+        "images/byt-2izb-7948.jpg",
+        "images/byt-2izb-7946.jpg",
+        "images/byt-2izb-7952.jpg",
+        "images/byt-2izb-7947.jpg"
+    ],
+    "thumbnail": "images/byt-2izb-7958.jpg"
+},
     project1: {
         projectId: "project1",
         order: 2,
@@ -392,13 +416,20 @@ const WORK_TYPES = [
 
 // Small (640px) preview generated into images/thumbs/ for the grid; full photo opens in the lightbox.
 function workThumb(path) {
-    if (!path || /^https?:\/\//i.test(path)) return path;
+    if (!path || /^https?:\/\//i.test(path) || path.startsWith("images/byt-2izb-")) return path;
     const m = String(path).match(/^images\/([^/]+)\.[a-z0-9]+$/i);
     return m ? `images/thumbs/${m[1]}.jpg` : path;
 }
 
 // Reviewed tags for the bundled photos, used only if the managed gallery is unavailable.
 const STATIC_PHOTO_TYPES = {
+    "images/byt-2izb-7958.jpg": ["reconstruction","bathroom_kitchen"],
+    "images/byt-2izb-7955.jpg": ["reconstruction","bathroom_kitchen"],
+    "images/byt-2izb-7949.jpg": ["reconstruction"],
+    "images/byt-2izb-7948.jpg": ["reconstruction"],
+    "images/byt-2izb-7946.jpg": ["reconstruction"],
+    "images/byt-2izb-7952.jpg": ["reconstruction","bathroom_kitchen"],
+    "images/byt-2izb-7947.jpg": ["reconstruction"],
     "images/project1-0-1.jpeg": ["reconstruction", "bathroom_kitchen"],
     "images/project1-0-2.jpeg": ["reconstruction", "bathroom_kitchen"],
     "images/project1-1.jpg": ["reconstruction", "bathroom_kitchen", "tiles"],
@@ -545,6 +576,7 @@ const STATIC_PHOTO_TYPES = {
 // Lead with selected completed work, preserving the original order of all other photos.
 function portfolioPhotoPriority(photo) {
     const path = String(photo.src || "").split("?")[0];
+    if (path.endsWith("byt-2izb-7958.jpg")) return -1;
     if (/\/project10-1\.(jpeg|jpg)$/i.test(path)) return 0;
     if (photo.projectId === "sprchovy-kut-podomietkova-bateria") return 1;
     if (/\/project1-1\.(jpeg|jpg)$/i.test(path)) return 2;
@@ -583,6 +615,15 @@ function buildPortfolioPhotos(rows) {
                 source: "db",
             });
         });
+        // Include locally published projects until they are added to the managed gallery.
+        for (const [pid, project] of Object.entries(PROJECTS)) {
+            if (!project.localPortfolio || rows.some(row => row.projectId === pid)) continue;
+            (project.images || []).forEach((src, index) => photos.push({
+                id: `${pid}/images/${index}`, src, thumb: workThumb(src),
+                alt: project.title, title: project.title, subtitle: project.subtitle,
+                projectId: pid, types: STATIC_PHOTO_TYPES[src] || [], source: "static",
+            }));
+        }
         return sortPortfolioPhotos(photos);
     }
     getOrderedProjectKeys().forEach((pid) => {
