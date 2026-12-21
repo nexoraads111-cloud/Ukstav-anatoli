@@ -2186,3 +2186,18 @@ html[data-theme="light"] .hero__veil { background: linear-gradient(90deg,#faf7f2
     .hero__title { font-size: clamp(2.1rem, 9.5vw, 3.2rem); }
     .hero__actions .btn { flex: 1 1 100%; min-height: 48px; }
 }
+
+/* On phones, show the completed house as a real photograph, not a faded backdrop. */
+@media (max-width: 767px) {
+    .hero { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; min-height:0; padding:var(--header-h) 0 1.75rem; background:var(--color-bg); }
+    .hero__media { position:relative; inset:auto; z-index:0; width:100%; aspect-ratio:3/2; max-height:330px; overflow:hidden; flex-shrink:0; }
+    .hero__img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 55%; }
+    .hero__veil, .hero__content::before { display:none !important; }
+    .hero__content { width: min(100% - 2rem, var(--container)); margin:0 auto; padding:1.35rem 0 0; }
+    .hero__brand { font-size:.78rem; margin-bottom:.65rem; letter-spacing:.085em; }
+    .hero__title { font-size:clamp(2rem,9vw,3rem); margin-bottom:.8rem; line-height:1.06; }
+    .hero__subtitle { font-size:1rem; line-height:1.45; gap:.65rem; margin-bottom:1.1rem; }
+    .hero__actions { gap:.6rem; margin-bottom:1.15rem; }
+    .hero__trust { gap:.55rem; padding-top:.9rem; }
+    .hero__trust-item { font-size:.85rem; }
+}
