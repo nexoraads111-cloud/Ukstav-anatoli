@@ -76,7 +76,13 @@
     // Project pages show the gallery photos linked to that project (same order as in the admin).
     if (typeof PROJECTS !== 'undefined') {
       Object.keys(PROJECTS).forEach((pid) => {
-        PROJECTS[pid].images = gallery.filter((r) => r.projectId === pid).map((r) => r.url)
+        const images = gallery.filter((r) => r.projectId === pid).map((r) => r.url)
+        // The completed bathroom comes first; retain the before/demolition shots at the end.
+        if (pid === 'project1') {
+          const rank = (url) => /\/project1-1\.jpg(?:\?|$)/i.test(url) ? 0 : /\/project1-0-[12]\.(?:jpeg|jpg)(?:\?|$)/i.test(url) ? 2 : 1
+          images.sort((a, b) => rank(a) - rank(b))
+        }
+        PROJECTS[pid].images = images
       })
     }
   } catch (err) {
