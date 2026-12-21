@@ -214,18 +214,32 @@ address { font-style: normal; }
 .brand__name {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.025em;
     font-size: 1.05rem;
+    color: var(--color-text);
 }
 .brand__legal {
     font-family: var(--font-body);
     font-weight: 500;
     font-size: 0.62rem;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
+    text-transform: none;
     color: var(--color-text-muted);
 }
 .brand--footer .brand__legal { font-size: 0.58rem; }
+
+@media (max-width: 430px) {
+    .header .brand__name { font-size: 0.81rem; letter-spacing: 0.015em; }
+    .header .brand__text { min-width: 0; }
+    .header .brand { gap: 0.5rem; min-width: 0; flex-shrink: 1; }
+    .header .brand__logo, .header .brand__mark, .header .brand__divider { flex-shrink: 0; }
+    .header__actions { flex-shrink: 0; }
+    .header--simple .header__content { gap: 0.45rem; }
+}
+@media (max-width: 350px) {
+    .header .brand__name { font-size: 0.74rem; }
+    .header .header__actions { gap: 0.4rem; }
+}
 
 .nav__list {
     display: none;
