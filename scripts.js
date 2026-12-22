@@ -136,15 +136,13 @@ class StavMasterWebsite {
 
         // Window resize
         window.addEventListener('resize', Utils.debounce(this.handleResize.bind(this), 250));
-        // Service cards jump to the gallery with the matching filter
+        // Service cards open the project overview for the matching category
         document.querySelectorAll('.service-card[data-filter]').forEach(card => {
             card.addEventListener('click', () => {
                 const filter = card.dataset.filter;
                 if (!filter) return;
                 this.setWorksFilter(filter);
-                const archive = document.getElementById('galleryArchive');
-                if (archive) { archive.open = true; Utils.smoothScroll('#galleryArchive'); }
-                else Utils.smoothScroll('#works');
+                Utils.smoothScroll('#works');
             });
             card.style.cursor = 'pointer';
         });
@@ -169,8 +167,7 @@ class StavMasterWebsite {
         const fromUrl = new URLSearchParams(window.location.search).get('filter');
         if (fromUrl && WORK_TYPES.some(t => t.key === fromUrl)) {
             this.worksState.filter = fromUrl;
-            const archive = document.getElementById('galleryArchive');
-            if (archive) archive.open = true;
+
         }
 
         const loadMore = document.getElementById('loadMoreBtn');
@@ -193,7 +190,7 @@ class StavMasterWebsite {
             // The photo list lives in Supabase: wait for it (so a deleted/hidden photo never flashes),
             // but never longer than a few seconds — then the static project photos are shown.
             const status = document.getElementById('worksStatus');
-            if (status) status.textContent = 'Načítavam fotky…';
+            if (status) status.textContent = 'Načítavam projekty…';
             setTimeout(() => {
                 if (window.UKSTAV_GALLERY_SETTLED) return;
                 window.UKSTAV_GALLERY_SETTLED = true;
@@ -238,12 +235,9 @@ class StavMasterWebsite {
         const root = document.getElementById('worksFilters');
         if (!root || !state) return;
 
-        const counts = {};
-        WORK_TYPES.forEach(t => { counts[t.key] = 0; });
-        state.photos.forEach(p => p.types.forEach(k => { if (k in counts) counts[k] += 1; }));
-
-        const items = [{ key: 'all', label: 'Všetko', count: state.photos.length }]
-            .concat(WORK_TYPES.map(t => ({ key: t.key, label: t.label, count: counts[t.key] })));
+        const countProjects = key => this.groupWorksProjects(state.photos, key).length;
+        const items = [{ key: 'all', label: 'Všetko', count: countProjects('all') }]
+            .concat(WORK_TYPES.map(t => ({ key: t.key, label: t.label, count: countProjects(t.key) })));
 
         root.replaceChildren();
         items.forEach(item => {
@@ -262,22 +256,66 @@ class StavMasterWebsite {
         });
     }
 
-    prioritizeWorksOverview(photos) {
-        const firstByGroup = new Map();
-        const remaining = [];
-
+    // Each project appears once. Individual work types select projects, never merge photos.
+    groupWorksProjects(photos, filter) {
+        const byProject = new Map();
         for (const photo of photos) {
-            const group = photo.projectId
-                ? `project:${photo.projectId}`
-                : photo.types[0] && `type:${photo.types[0]}`;
-            if (!group || firstByGroup.has(group) || firstByGroup.size === CONFIG.WORKS_PAGE_SIZE) {
-                remaining.push(photo);
-                continue;
-            }
-            firstByGroup.set(group, photo);
+            if (!photo.projectId || !Object.prototype.hasOwnProperty.call(PROJECTS, photo.projectId)) continue;
+            if (!byProject.has(photo.projectId)) byProject.set(photo.projectId, []);
+            byProject.get(photo.projectId).push(photo);
         }
+        const groups = [];
+        for (const [id, projectPhotos] of byProject) {
+            const matching = filter === 'all' ? projectPhotos : projectPhotos.filter(photo => photo.types.includes(filter));
+            if (matching.length) groups.push({ id, project: PROJECTS[id], cover: matching[0], count: projectPhotos.length });
+        }
+        if (!Array.isArray(window.UKSTAV_GALLERY_ROWS)) {
+            for (const [id, project] of Object.entries(PROJECTS)) {
+                if (byProject.has(id) || !project.thumbnail || (filter !== 'all' && !project.keywords?.includes(filter))) continue;
+                groups.push({ id, project, cover: { src: project.thumbnail, thumb: project.thumbnail }, count: null });
+            }
+        }
+        return groups;
+    }
 
-        return [...firstByGroup.values(), ...remaining];
+    renderProjectCards(groups) {
+        const grid = document.getElementById('projectCards');
+        if (!grid) return;
+        // Keep the initial fallback cards while the CMS loads.
+        if (this.galleryPending()) {
+            if (this.worksState.filter !== 'all') grid.replaceChildren();
+            return;
+        }
+        const frag = document.createDocumentFragment();
+        groups.forEach(({ id, project, cover, count }) => {
+            const card = document.createElement('a');
+            card.className = 'portfolio-pick';
+            card.href = project.detailPath || `/project.html?id=${encodeURIComponent(id)}`;
+
+            const img = document.createElement('img');
+            img.src = cover.thumb || cover.src;
+            img.alt = project.title;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.width = 640;
+            img.height = 420;
+            img.addEventListener('error', () => { img.src = cover.src; }, { once: true });
+
+            const body = document.createElement('div');
+            body.className = 'portfolio-pick__body';
+            const meta = document.createElement('small');
+            meta.textContent = [project.location, project.area, project.completion || project.year, (count === null ? '' : `${count} foto`)].filter(Boolean).join(' · ');
+            const title = document.createElement('strong');
+            title.textContent = project.title;
+            const desc = document.createElement('p');
+            desc.textContent = project.subtitle || '';
+            const action = document.createElement('span');
+            action.textContent = 'Pozrieť projekt →';
+            body.append(meta, title, desc, action);
+            card.append(img, body);
+            frag.appendChild(card);
+        });
+        grid.replaceChildren(frag);
     }
 
     renderWorksGrid() {
@@ -285,11 +323,18 @@ class StavMasterWebsite {
         const grid = document.getElementById('worksGrid');
         if (!grid || !state) return;
 
+        const groups = this.groupWorksProjects(state.photos, state.filter);
+        this.renderProjectCards(groups);
         const matchingPhotos = state.filter === 'all'
             ? state.photos
             : state.photos.filter(photo => photo.types.includes(state.filter));
-        state.filtered = this.prioritizeWorksOverview(matchingPhotos);
-
+        // Unknown photos remain available, but are never presented as one project.
+        state.filtered = matchingPhotos.filter(photo => !photo.projectId || !Object.prototype.hasOwnProperty.call(PROJECTS, photo.projectId));
+        const archive = document.getElementById('galleryArchive');
+        if (archive) {
+            archive.hidden = state.filtered.length === 0;
+            if (archive.hidden) archive.open = false;
+        }
         const shown = state.filtered.slice(0, state.visible);
         grid.replaceChildren();
 
@@ -326,11 +371,11 @@ class StavMasterWebsite {
         const status = document.getElementById('worksStatus');
         if (status) {
             if (this.galleryPending()) {
-                status.textContent = 'Načítavam fotky…';
+                status.textContent = 'Načítavam projekty…';
             } else {
-                status.textContent = state.filtered.length
-                    ? `Zobrazených ${shown.length} z ${state.filtered.length} fotiek`
-                    : 'V tejto kategórii zatiaľ nie sú fotky.';
+                status.textContent = `Počet projektov: ${groups.length}` +
+                    (state.filtered.length ? ` · Ďalšie nepriradené fotografie: ${state.filtered.length}` : '') +
+                    (!groups.length && !state.filtered.length ? ' · V tejto kategórii zatiaľ nie sú realizácie.' : '');
             }
         }
 
@@ -341,8 +386,8 @@ class StavMasterWebsite {
     openWorksLightbox(index) {
         const state = this.worksState;
         if (!state || !state.filtered.length) return;
-        this.lightboxImages = state.filtered;
-        this.openLightbox(index);
+        this.lightboxImages = [state.filtered[index]];
+        this.openLightbox(0);
     }
 
     updateProgressBar() {
