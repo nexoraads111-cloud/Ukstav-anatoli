@@ -150,8 +150,10 @@
                 <p class="section-lead">Pozrite si výsledky našej práce. Každý projekt má vlastnú fotogalériu a opis realizácie.</p>
             </div>
             <section class="portfolio-picks" aria-labelledby="portfolio-picks-title">
-                <h3 id="portfolio-picks-title">Vybrané projekty</h3>
-                <div class="portfolio-picks__grid">
+                <h3 id="portfolio-picks-title">Projekty podľa kategórie</h3>
+                <div class="works-filters" id="worksFilters" role="toolbar" aria-label="Filter realizácií"></div>
+                <p class="works-status" id="worksStatus" role="status" aria-live="polite"></p>
+                <div class="portfolio-picks__grid" id="projectCards">
                     <a class="portfolio-pick" href="/project.html?id=rekonstrukcia-dvojizboveho-bytu">
                         <img src="/images/byt-2izb-7958.jpg" alt="Rekonštrukcia dvojizbového bytu v centre Bratislavy" width="640" height="420" loading="lazy" decoding="async">
                         <div class="portfolio-pick__body"><small>Bratislava · centrum</small><strong>Rekonštrukcia dvojizbového bytu</strong><p>Dekoratívne steny, dizajnový nábytok a osvetlenie.</p><span>Pozrieť projekt <span aria-hidden="true">→</span></span></div>
@@ -179,11 +181,9 @@
                     
                 </div>
             </section>
-            <details class="gallery-archive" id="galleryArchive">
-                <summary>Všetky fotografie a priebeh prác <span aria-hidden="true">+</span></summary>
-                <p class="section-lead">Detailné zábery zo stavieb, rekonštrukcií a jednotlivých etáp prác.</p>
-            <div class="works-filters" id="worksFilters" role="toolbar" aria-label="Filter realizácií"></div>
-            <p class="works-status" id="worksStatus" role="status" aria-live="polite"></p>
+            <details class="gallery-archive" id="galleryArchive" hidden>
+                <summary>Ďalšie fotografie bez priradeného projektu <span aria-hidden="true">+</span></summary>
+                <p class="section-lead">Samostatné zábery, ktoré zatiaľ nie sú priradené ku konkrétnemu projektu.</p>
             <div class="works-grid" id="worksGrid"></div>
             <noscript><p class="works-status">Pre zobrazenie realizácií zapnite JavaScript.</p></noscript>
             <div class="works__actions">
@@ -545,8 +545,8 @@
 <script src="js/supabase-config.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js?v=8"></script>
-<script src="projects.js?v=15"></script>
-<script src="scripts.js?v=12"></script>
+<script src="projects.js?v=16"></script>
+<script src="scripts.js?v=13"></script>
 <script src="js/site-images.js?v=9"></script>
 <script src="cookie-consent.js"></script>
 
