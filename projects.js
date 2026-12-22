@@ -365,6 +365,7 @@ const PROJECTS = {
         subtitle: "Jednopodlažný dom s krytou terasou a záhradou s bazénom",
         description: "Realizáciu jednopodlažného rodinného domu v Kvetoslavove sme dokončili v októbri 2026. Fotografie zachytávajú priebeh výstavby aj hotový dom so svetlou fasádou, krytou terasou a záhradou s bazénom.",
         location: "Kvetoslavov",
+        thumbnail: "https://gqcogdqqgxzuteaoaxza.supabase.co/storage/v1/object/public/site-images/6a68d3ee-7ac3-4a13-9023-183a00a6e7f8/26297695-5a8a-4efe-9c72-95e07f44ab19.jpg",
         duration: "5 mesiacov",
         completion: "október 2026",
         price: "220 000 €",
